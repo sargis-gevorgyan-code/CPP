@@ -1,0 +1,112 @@
+#include <iostream>
+#include <vector>
+#include <time.h>
+
+
+
+
+template <typename T, typename Comparator>
+void merge(std::vector<T>& array, size_t first, size_t mid, size_t last, Comparator comp);
+
+template <typename T, typename Comparator>
+void mergeSort(std::vector<T>& array, size_t first, size_t last, Comparator comp);
+
+int main() {
+	srand(time(NULL));
+
+	size_t sizeOfArray;
+
+
+	std::cout << "Input size of array: ";
+	std::cin >> sizeOfArray;
+
+
+	std::vector<int> array(sizeOfArray);
+
+
+	auto comparator = [](int a, int b) {
+		if (a % 2 != 0 && b % 2 == 0) {
+			return true;
+		}
+		else if (a % 2 == 0 && b % 2 != 0) {
+			return false;
+		}
+		else if (a % 2 != 0 && b % 2 != 0 ) {
+			return a < b;
+		}
+		else if (a % 2 == 0 && b % 2 == 0) {
+			return a > b;
+		}
+	};
+
+
+
+	for (int i = 0; i < sizeOfArray; i++) {
+		array[i] = rand() % 31 - 15;
+		std::cout << array[i] << " ";
+	}
+	std::cout << std::endl;
+
+	mergeSort(array, 0, array.size() - 1, comparator);
+
+	for (int i = 0; i < array.size(); i++) {
+		std::cout << array[i] << " ";
+	}
+	std::cout << std::endl;
+
+
+
+
+
+
+
+
+	return 0;
+}
+
+
+
+template <typename T, typename Comparator>
+void merge(std::vector<T>& array, size_t first, size_t mid, size_t last, Comparator comp){
+	size_t n1 = mid - first + 1;
+	size_t n2 = last - mid;
+
+	int i = 0;
+	int j = 0;
+
+
+	std::vector<T> left(n1);
+	std::vector<T> right(n2);
+
+	for (; i < n1; i++) {
+		left[i] = array[first + i];
+	}
+	for (; j < n2; j++) {
+		right[j] = array[mid + j + 1];
+	}
+	i = 0;
+	j = 0;
+
+	for (int k = first; k <= last; k++) {
+		if (i < n1 && (j >= n2 || comp(left[i], right[j]))) {
+			array[k] = left[i];
+			i++;
+		}
+		else {
+			array[k] = right[j];
+			j++;
+		}
+	}
+}
+
+template <typename T, typename Comparator>
+void mergeSort(std::vector<T> &array, size_t first, size_t last, Comparator comp){
+	if (first < last) {
+		size_t mid = (last + first) / 2;
+
+		mergeSort(array, first, mid, comp);
+		mergeSort(array, mid + 1, last, comp);
+		
+		merge(array, first, mid, last, comp);
+	}
+}
